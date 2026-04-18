@@ -35,6 +35,10 @@ class ClientPacket:
         packet = {"type":"get_clients", "room":room}
         return packet
     
+    @staticmethod
+    def quit_packet():
+        packet = {"type": "quit"}
+        return packet 
     
 
     

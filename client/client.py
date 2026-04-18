@@ -139,7 +139,11 @@ def send_loop(secure_conn: socket.socket, stop_event: threading.Event, packet_bu
                 continue
                 
             if msg.lower() == '/quit':
-                print("Exiting...")
+                packet = packet_builder.quit_packet()
+                try:
+                    send_packet(packet, secure_conn)
+                except:
+                    pass
                 stop_event.set()
                 break
             
@@ -165,9 +169,10 @@ def send_loop(secure_conn: socket.socket, stop_event: threading.Event, packet_bu
                         packet = packet_builder.join_packet(args)
                         
                     case "leave":
-                        print("Disconnecting...")
-                        packet = packet_builder.leave_packet("")
-                        stop_event.set()
+                        if not client_state["current_room"]:
+                            print("[!] You are not in a room.")
+                            continue
+                        packet = packet_builder.leave_packet(client_state["current_room"])
                         
                     case "rooms" | "get_rooms":
                         packet = packet_builder.get_rooms_packet()

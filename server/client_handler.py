@@ -8,7 +8,7 @@ from utility.utils import validate_name
 from typing import Tuple, Optional
 
 PASSWORD = "joinserver"
-packet_types = ["auth" , "get_rooms" , "dm" , "join" , "chat" , "leave" , "get_clients"]
+packet_types = ["auth" , "get_rooms" , "dm" , "join" , "chat" , "leave" , "get_clients", "quit"]
 
 def handle_join(join_packet: dict, client: ClientSession, state: StateManager, packet_builder: ServerPacket):
     try:
@@ -39,21 +39,35 @@ def handle_join(join_packet: dict, client: ClientSession, state: StateManager, p
              
 def handle_leave(client: ClientSession, state: StateManager, packet_builder: ServerPacket):
     try:
-        removed, message = state.remove_client(client)
-        
-        if not removed:
-            print(f"[ERROR] : {message}")
+        if not client.room:
+            error_packet = packet_builder.system_packet(
+                text="You are not in any room",
+                status=False
+            )
+            send_to_client(error_packet, client, state)
             return
-        
-        if client.room is not None:
-            broadcast_packet = packet_builder.broadcast_packet(text=(f"[DISCONNECTION] Client : {client.username}, has left the server"))
-            send_to_room(broadcast_packet, client.room, state, client)
-        
-        print(f"[DISCONNECTION] Client : {client.username}, has left the server")
-        client.conn.close()
-        
+
+        room = client.room
+
+        with state.state_lock:
+            if room in state.rooms:
+                state.rooms[room].discard(client)
+
+        client.room = None
+
+        broadcast_packet = packet_builder.broadcast_packet(
+            text=f"{client.username} has left the room {room}"
+        )
+        send_to_room(broadcast_packet, room, state, client)
+
+        success_packet = packet_builder.system_packet(
+            text=f"You left room {room}",
+            status=True
+        )
+        send_to_client(success_packet, client, state)
+
     except Exception as e:
-        raise Exception(f"Client : {client.username}, could not be disconnected due to : {e}")
+        print(f"[ERROR] Leave room failed: {e}")
 
 
 
@@ -128,7 +142,25 @@ def handle_get_clients(packet: dict, client: ClientSession, state: StateManager,
         send_to_client(client_list_packet, client, state)
     except Exception as e:
         raise Exception(f"Couldn't send room list to {client.username} : {e}")
- 
+
+def disconnect_client(client: ClientSession, state: StateManager):
+    try:
+        if client.room:
+            with state.state_lock:
+                state.rooms[client.room].discard(client)
+
+        state.remove_client(client)
+
+        try:
+            client.conn.close()
+        except:
+            pass
+
+        print(f"[DISCONNECT] {client.username} disconnected")
+
+    except Exception as e:
+        print(f"[ERROR] Disconnect failed: {e}")
+
 def authenticate_client(secure_conn: ssl.SSLSocket, client_addr: Tuple[str, int], state: StateManager, packet_builder: ServerPacket, PASSWORD: str) -> Optional[ClientSession]:   
     buffer = bytearray()
     auth_packet = receive_packet(secure_conn, buffer)
@@ -207,7 +239,6 @@ def handle_client(secure_conn: ssl.SSLSocket, client_addr:Tuple[str, int], state
                         handle_join(packet, client, state, packet_builder)
                     case "leave" :
                         handle_leave(client, state, packet_builder)
-                        break
                     case "get_rooms":
                         handle_get_rooms(packet, client, state, packet_builder)
                     case "chat":
@@ -216,6 +247,8 @@ def handle_client(secure_conn: ssl.SSLSocket, client_addr:Tuple[str, int], state
                         handle_dm(packet, client, state, packet_builder)
                     case "get_clients":
                         handle_get_clients(packet, client, state, packet_builder)
+                    case "quit":
+                        break
             except Exception as routing_error:
                 print(f"[ROUTER ERROR] Failed to route packet for {client.username}: {routing_error}")
                 
@@ -228,8 +261,6 @@ def handle_client(secure_conn: ssl.SSLSocket, client_addr:Tuple[str, int], state
     finally:
         print(f"[TEARDOWN] Removing client from server state ")
         if client and client.username in state.username_to_client:
-            handle_leave(client, state, packet_builder)
-        try: secure_conn.close()
-        except:pass
+            disconnect_client(client, state)
         
     

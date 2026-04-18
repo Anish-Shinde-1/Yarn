@@ -61,7 +61,8 @@ Once authenticated and connected, the client supports the following terminal com
 * `/join <room_name>` - Join a specific chat room.
 * `/users` - List all currently connected users in your active room.
 * `/dm <username> <message>` - Route a private direct message to a specific user anywhere on the server.
-* `/leave` - Disconnect from the server and close the application.
+* `/leave` - Leave your currently active chat room.
+* `/quit` - Disconnect from the server and safely close the application.
 * `<text>` - Standard text input is automatically routed as a chat broadcast to your current room.
 
 ## Server Admin Commands
