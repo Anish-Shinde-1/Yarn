@@ -2,7 +2,9 @@
 from models.client_session import ClientSession
 from models.state_manager import StateManager
 from protocol.server_packet import ServerPacket
-import hmac, ssl, socket, threading
+import hmac
+import ssl
+import threading
 from network.transport import send_packet, receive_packet, send_to_client, send_to_room
 from utility.utils import validate_name
 from typing import Tuple, Optional
@@ -14,7 +16,7 @@ def handle_join(join_packet: dict, client: ClientSession, state: StateManager, p
     try:
         to_room = join_packet.get("room")
         if not to_room:
-            print(f"[Error] Room parameter cannot be empty")
+            print("[Error] Room parameter cannot be empty")
             join_ack_packet = packet_builder.join_ack_packet(False, "", "Room parameter cannot be empty")
             send_to_client(join_ack_packet, client, state)
             return  
@@ -107,18 +109,18 @@ def handle_dm(packet: dict, client: ClientSession, state: StateManager, packet_b
     
     if message is None:
         print("[ERROR] Message is empty")
-        error_packet = packet_builder.system_packet(text=(f"Message cannot be empty"), status=False)
+        error_packet = packet_builder.system_packet(text=("Message cannot be empty"), status=False)
         send_to_client(error_packet, client, state)
         return
     
     if target_username is None:
-        error_packet = packet_builder.system_packet(text=(f"Target cannot be empty"), status=False)
+        error_packet = packet_builder.system_packet(text=("Target cannot be empty"), status=False)
         send_to_client(error_packet, client, state)
         return
     
     target = state.username_to_client.get(target_username)
     if target is None:
-        error_packet = packet_builder.system_packet(text=(f"Target client not found"), status=False)
+        error_packet = packet_builder.system_packet(text=("Target client not found"), status=False)
         send_to_client(error_packet, client, state)
         return
 
@@ -133,7 +135,7 @@ def handle_get_clients(packet: dict, client: ClientSession, state: StateManager,
     in_room = packet.get("room")
     
     if in_room is None:
-        error_packet = packet_builder.system_packet(text=(f"Room cannot be empty"), status=False)
+        error_packet = packet_builder.system_packet(text=("Room cannot be empty"), status=False)
         send_to_client(error_packet, client, state)
         return
     try:
@@ -223,13 +225,13 @@ def handle_client(secure_conn: ssl.SSLSocket, client_addr:Tuple[str, int], state
         while not stop_event.is_set():
             packet = receive_packet(secure_conn, client.buffer)
             if packet is None:
-                print(f"[ERROR] CLient did not send any packets, disconnecting client")
+                print("[ERROR] CLient did not send any packets, disconnecting client")
                 secure_conn.close()
                 break
             
             packet_type = packet.get("type")
-            if not packet_type in packet_types:
-                print(f"[ERROR] CLient send invalid packet type, disconnecting client")
+            if packet_type not in packet_types:
+                print("[ERROR] CLient send invalid packet type, disconnecting client")
                 secure_conn.close()
                 break
                 
@@ -259,7 +261,7 @@ def handle_client(secure_conn: ssl.SSLSocket, client_addr:Tuple[str, int], state
     except Exception as routing_error:
         print(f"[FATAL] Client thread crashed for {client.username}: {routing_error}")
     finally:
-        print(f"[TEARDOWN] Removing client from server state ")
+        print("[TEARDOWN] Removing client from server state ")
         if client and client.username in state.username_to_client:
             disconnect_client(client, state)
         

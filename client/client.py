@@ -1,4 +1,9 @@
-import socket, ssl, threading, hmac, hashlib, argparse
+import socket
+import ssl
+import threading
+import hmac
+import hashlib
+import argparse
 from network.transport import receive_packet, send_packet
 from protocol.client_packet import ClientPacket
 from utility.utils import valid_ip, valid_port, valid_cli_username, valid_hash
@@ -44,9 +49,9 @@ def wrap_in_tls(raw_conn: socket.socket, hash: str) -> ssl.SSLSocket:
     
     if not hmac.compare_digest(CERT_HASH, expected_hash):
         secure_conn.close()
-        raise ssl.SSLError(f"Hash mismatch.")
+        raise ssl.SSLError("Hash mismatch.")
     
-    print(f"[SECURITY] TLS connection secured and hash verified.")
+    print("[SECURITY] TLS connection secured and hash verified.")
     return secure_conn
 
 def perform_handshake(secure_conn : ssl.SSLSocket, buffer: bytearray, username:str, password:str, stop_event:threading.Event, packet_builder: ClientPacket) -> bool:

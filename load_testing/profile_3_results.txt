@@ -1,0 +1,59 @@
+load_testing> python load_tester.py --start_bots 20 --step_bots 20 --messages 1000 --delay 0.01
+--- Yarn V1 Automated Limit Discovery ---
+
+--- Epoch 1 ---
+
+[STAGE] Ramp-up: 20 Concurrent Bots | Load: 20000 Messages
+[RESULT] 20 Succeeded | 0 Failed
+[+] Server survived without errors. Ramping up...
+
+--- Epoch 2 ---
+
+[STAGE] Ramp-up: 40 Concurrent Bots | Load: 40000 Messages
+[RESULT] 40 Succeeded | 0 Failed
+[+] Server survived without errors. Ramping up...
+
+--- Epoch 3 ---
+
+[STAGE] Ramp-up: 60 Concurrent Bots | Load: 60000 Messages
+[RESULT] 60 Succeeded | 0 Failed
+[+] Server survived without errors. Ramping up...
+
+--- Epoch 4 ---
+
+[STAGE] Ramp-up: 80 Concurrent Bots | Load: 80000 Messages
+[RESULT] 80 Succeeded | 0 Failed
+[+] Server survived without errors. Ramping up...
+
+--- Epoch 5 ---
+
+[STAGE] Ramp-up: 100 Concurrent Bots | Load: 100000 Messages
+[RESULT] 100 Succeeded | 0 Failed
+[+] Server survived without errors. Ramping up...
+
+--- Epoch 6 ---
+
+[STAGE] Ramp-up: 120 Concurrent Bots | Load: 120000 Messages
+[RESULT] 120 Succeeded | 0 Failed
+[+] Server survived without errors. Ramping up...
+
+--- Epoch 7 ---
+
+[STAGE] Ramp-up: 140 Concurrent Bots | Load: 140000 Messages
+[RESULT] 140 Succeeded | 0 Failed
+[+] Server survived without errors. Ramping up...
+
+--- Epoch 8 ---
+
+[STAGE] Ramp-up: 160 Concurrent Bots | Load: 160000 Messages
+[RESULT] 158 Succeeded | 2 Failed
+[~] Server survived with minor packet drops (1.2%). Ramping up...
+
+--- Epoch 9 ---
+
+[STAGE] Ramp-up: 180 Concurrent Bots | Load: 180000 Messages
+[RESULT] 154 Succeeded | 26 Failed
+
+[!] SERVER LIMIT REACHED [!]
+Architecture collapsed at ~180 concurrent connections under current load.
+Failure Rate: 14.4%

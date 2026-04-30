@@ -1,4 +1,4 @@
-from typing import Set, Dict, Optional, Tuple
+from typing import Set, Dict, Tuple
 import threading
 from models.client_session import ClientSession
 import socket

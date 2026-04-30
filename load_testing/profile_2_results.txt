@@ -1,0 +1,47 @@
+load_testing> python load_tester.py --start_bots 500 --step_bots 500 --messages 2 --delay 1.0
+--- Yarn V1 Automated Limit Discovery ---
+
+--- Epoch 1 ---
+
+[STAGE] Ramp-up: 500 Concurrent Bots | Load: 1000 Messages
+[RESULT] 500 Succeeded | 0 Failed
+[+] Server survived without errors. Ramping up...
+
+--- Epoch 2 ---
+
+[STAGE] Ramp-up: 1000 Concurrent Bots | Load: 2000 Messages
+[RESULT] 1000 Succeeded | 0 Failed
+[+] Server survived without errors. Ramping up...
+
+--- Epoch 3 ---
+
+[STAGE] Ramp-up: 1500 Concurrent Bots | Load: 3000 Messages
+[RESULT] 1500 Succeeded | 0 Failed
+[+] Server survived without errors. Ramping up...
+
+--- Epoch 4 ---
+
+[STAGE] Ramp-up: 2000 Concurrent Bots | Load: 4000 Messages
+[RESULT] 2000 Succeeded | 0 Failed
+[+] Server survived without errors. Ramping up...
+
+--- Epoch 5 ---
+
+[STAGE] Ramp-up: 2500 Concurrent Bots | Load: 5000 Messages
+[RESULT] 2500 Succeeded | 0 Failed
+[+] Server survived without errors. Ramping up...
+
+--- Epoch 6 ---
+
+[STAGE] Ramp-up: 3000 Concurrent Bots | Load: 6000 Messages
+[RESULT] 2919 Succeeded | 81 Failed
+[~] Server survived with minor packet drops (2.7%). Ramping up...
+
+--- Epoch 7 ---
+
+[STAGE] Ramp-up: 3500 Concurrent Bots | Load: 7000 Messages
+[RESULT] 3179 Succeeded | 321 Failed
+
+[!] SERVER LIMIT REACHED [!]
+Architecture collapsed at ~3500 concurrent connections under current load.
+Failure Rate: 9.2%
