@@ -21,12 +21,10 @@ def send_to_client(packet:dict, target:ClientSession, state : StateManager):
             state.remove_client(target)
             print(f"[ERROR] Connection lost for {target.username}: {e}")
 
-def send_to_room(packet:dict, room:str, state : StateManager, sender : ClientSession):
+def send_to_room(packet:dict, room:str, state : StateManager):
     payload = (json.dumps(packet, separators=(",", ":")) + "\n").encode('utf-8')
     client_list = state.get_client_list(room, get_client_obj=True)
     for target in client_list:
-        if target is sender:
-            continue
         with target.stream_lock:
             try : 
                 target.conn.sendall(payload)
